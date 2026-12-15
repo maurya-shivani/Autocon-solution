@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Deep architectural charcoal (cool, slightly blue-tinted) */
+  --color-ink-950: #07090d;
+  --color-ink-900: #0a0d12;
+  --color-ink-850: #0e1219;
+  --color-ink-800: #121722;
+  --color-ink-700: #1a2130;
+  --color-ink-600: #263044;
+  --color-ink-500: #3a465e;
+
+  /* Autocon brand blue (logo: #00a0e3) */
+  --color-brand-200: #b3e6fb;
+  --color-brand-300: #66c9f1;
+  --color-brand-400: #1fb0ec;
+  --color-brand-500: #00a0e3;
+  --color-brand-600: #0083bc;
+  --color-brand-700: #006591;
+
+  /* Autocon steel grey (logo: #96a7b1) */
+  --color-steel-300: #c3ced5;
+  --color-steel-400: #96a7b1;
+  --color-steel-500: #6f828e;
+
+  /* Smart-LED cyan */
+  --color-led-300: #8ef4ff;
+  --color-led-400: #3ee3f5;
+  --color-led-500: #14c8dc;
+  --color-led-600: #0e9fb0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink-900 font-sans text-slate-300 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-slate-50;
+  }
+  ::selection {
+    @apply bg-brand-500/30 text-white;
+  }
+}
+
+/* Reusable component classes. Tailwind v4 needs @utility (not @layer components)
+   for classes that are @apply'd elsewhere or used with variants. */
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility section {
+  @apply py-20 sm:py-28;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.28em] text-brand-400 uppercase;
+  &::before {
+    content: "";
+    @apply h-px w-8 bg-brand-500/70;
+  }
+}
+@utility heading {
+  @apply font-display text-4xl leading-[1.05] font-semibold text-slate-50 sm:text-5xl;
+}
+@utility lead {
+  @apply text-base leading-relaxed text-slate-400 sm:text-lg;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-brand {
+  @apply btn bg-gradient-to-r from-brand-400 to-brand-600 text-ink-950 shadow-[0_8px_30px_-8px_rgba(0,160,227,0.6)] hover:from-brand-300 hover:to-brand-500 hover:shadow-[0_10px_40px_-6px_rgba(0,160,227,0.75)];
+}
+@utility btn-ghost {
+  @apply btn border border-white/15 text-slate-100 hover:border-brand-400/60 hover:text-brand-300;
+}
+@utility btn-led {
+  @apply btn border border-led-400/40 bg-led-400/10 text-led-300 hover:bg-led-400/20;
+}
+@utility btn-sm {
+  @apply px-4 py-2 text-xs;
+}
+
+@utility card {
+  @apply rounded-2xl border border-white/[0.07] bg-gradient-to-b from-ink-800/80 to-ink-850/80 backdrop-blur-sm;
+}
+@utility card-hover {
+  @apply transition duration-500 hover:-translate-y-1 hover:border-brand-500/30 hover:shadow-[0_20px_60px_-20px_rgba(0,160,227,0.25)];
+}
+
+@utility label {
+  @apply mb-1.5 block text-xs font-medium tracking-wider text-slate-400 uppercase;
+}
+@utility input {
+  @apply w-full rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-sm text-slate-100 placeholder-slate-600 transition outline-none focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/20;
+  &:is(select) {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-size: 14px;
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+  }
+}
+
+@utility chip {
+  @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-slate-300;
+}
+
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+@utility text-gradient-brand {
+  @apply bg-gradient-to-r from-brand-200 via-brand-400 to-brand-600 bg-clip-text text-transparent;
+}
+
+@keyframes airflow {
+  0% { transform: translateY(-4px); opacity: 0; }
+  40% { opacity: 0.8; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+@keyframes pulse-led {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.85; }
+  30% { opacity: 0.65; }
+  60% { opacity: 1; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-airflow { animation: airflow 1.8s ease-in infinite; }
+.animate-pulse-led { animation: pulse-led 2.4s ease-in-out infinite; }
+.animate-flicker { animation: flicker 3s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.7s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow" cx="30%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#00a0e3" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#0e1219" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="#0a0d12"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <rect width="1200" height="800" fill="url(#glow)"/>
+  <!-- Autocon-style house mark -->
+  <g transform="translate(600 400)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-70 60 L0 -60 L70 60 Z" stroke="#96a7b1" stroke-width="14" stroke-opacity="0.55"/>
+    <path d="M10 60 L70 60 L40 8" stroke="#00a0e3" stroke-width="14" stroke-opacity="0.8"/>
+    <path d="M58 -52 a26 26 0 0 1 26 26 M58 -76 a50 50 0 0 1 50 50" stroke="#00a0e3" stroke-width="9" stroke-opacity="0.7"/>
+  </g>
+</svg>
