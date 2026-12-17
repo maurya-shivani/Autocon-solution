@@ -39,6 +39,8 @@ server/          Express REST API
 
 ## Getting started
 
+> **New to this?** Follow the step-by-step guide in **[SETUP.md](SETUP.md)**. It covers what to install, how to run the project and how to fix common problems.
+
 ### Requirements
 - Node.js 20 or newer
 - MongoDB, either installed locally or a free MongoDB Atlas cluster
