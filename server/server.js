@@ -40,6 +40,11 @@ app.use('/api', async (req, res, next) => {
   }
 });
 
+// Root: quick check that the API is up when the URL is opened in a browser.
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Autocon Solutions API is running', health: '/api/health' });
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({

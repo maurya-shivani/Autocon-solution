@@ -16,8 +16,11 @@ const router = express.Router();
  * Vercel's own disk is read-only, so on Vercel the Blob store is required.
  */
 const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const ON_VERCEL = Boolean(process.env.VERCEL);
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
-if (!USE_BLOB) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// Never touch the disk on Vercel: it is read-only there, and a failed mkdir at startup
+// would crash the whole API (FUNCTION_INVOCATION_FAILED).
+if (!USE_BLOB && !ON_VERCEL) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // Only real image types. The saved extension comes from this map, never from the user's file name.
 const ALLOWED = {
@@ -52,6 +55,11 @@ async function saveImage(file) {
 
 // POST /api/uploads (admin), multipart field "image" -> { url: "/uploads/<file>" or "https://…" }
 router.post('/', protect, (req, res, next) => {
+  if (ON_VERCEL && !USE_BLOB) {
+    return res.status(503).json({
+      message: 'Image upload is not set up yet: connect a Vercel Blob store to the API project and redeploy.',
+    });
+  }
   upload.single('image')(req, res, async (err) => {
     if (err instanceof multer.MulterError) {
       const message =
