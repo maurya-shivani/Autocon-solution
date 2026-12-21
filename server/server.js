@@ -7,9 +7,38 @@ const connectDB = require('./config/db');
 
 const app = express();
 
-app.use(cors());
+// CORS: CLIENT_URL lists the website address(es) allowed to call this API, comma-separated,
+// e.g. "https://autocon.vercel.app,https://www.autoconsolutions.in".
+// When it is not set (local development) every origin is allowed.
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      // No Origin header: same-origin, curl, health checks.
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return cb(null, true);
+      cb(null, false);
+    },
+  })
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Make sure the database is connected before any API route runs.
+// Locally the connection is opened once at startup; on Vercel it is opened by the first request.
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('[db] failed to connect:', err.message);
+    res.status(503).json({ message: 'Database is not reachable. Please try again shortly.' });
+  }
+});
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -27,7 +56,8 @@ app.use('/api/projects', require('./routes/projects'));
 app.use('/api/inquiries', require('./routes/inquiries'));
 app.use('/api/settings', require('./routes/settings'));
 
-// Image uploads: saved to server/uploads/ and served at /uploads/<file>
+// Image uploads: saved to server/uploads/ and served at /uploads/<file>,
+// or to Vercel Blob when BLOB_READ_WRITE_TOKEN is set (see routes/uploads.js)
 const uploads = require('./routes/uploads');
 app.use('/api/uploads', uploads.router);
 app.use(
@@ -63,15 +93,18 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ message: err.message || 'Server error' });
 });
 
-const PORT = process.env.PORT || 5000;
-
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => console.log(`[api] Autocon Solutions API on http://localhost:${PORT}`));
-  })
-  .catch((err) => {
-    console.error('[db] failed to connect:', err.message);
-    process.exit(1);
-  });
+// Started directly (`npm run dev` / `npm start`): connect and listen on a port.
+// Imported by api/index.js on Vercel: just export the app; Vercel handles the requests.
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => console.log(`[api] Autocon Solutions API on http://localhost:${PORT}`));
+    })
+    .catch((err) => {
+      console.error('[db] failed to connect:', err.message);
+      process.exit(1);
+    });
+}
 
 module.exports = app;

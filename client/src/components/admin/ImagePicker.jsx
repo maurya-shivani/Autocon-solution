@@ -4,7 +4,10 @@ import api, { errorMessage } from '../../lib/api';
 import { resolveMediaUrl } from '../../config/images';
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_MB = 5;
+const MAX_MB = 4; // matches the server limit (Vercel accepts at most 4.5 MB per request)
+
+// Uploaded images are "/uploads/…" (own server) or a Vercel Blob URL (when hosted on Vercel).
+const isUploaded = (url) => Boolean(url) && (url.startsWith('/uploads/') || url.includes('.blob.vercel-storage.com/'));
 
 /*
  * Two-tab image selector used in the admin forms.
@@ -14,7 +17,7 @@ const MAX_MB = 5;
  * and the live preview shows exactly what the website will show.
  */
 export default function ImagePicker({ label = 'Image', value, onChange, hint }) {
-  const [tab, setTab] = useState(() => (value && !value.startsWith('/uploads/') ? 'url' : 'upload'));
+  const [tab, setTab] = useState(() => (value && !isUploaded(value) ? 'url' : 'upload'));
   const [localPreview, setLocalPreview] = useState('');
   const [progress, setProgress] = useState(null); // null = idle, 0-100 = uploading
   const [error, setError] = useState('');
@@ -24,7 +27,7 @@ export default function ImagePicker({ label = 'Image', value, onChange, hint }) 
 
   // When the form loads a different record (Edit), pick the matching tab.
   useEffect(() => {
-    if (value) setTab(value.startsWith('/uploads/') ? 'upload' : 'url');
+    if (value) setTab(isUploaded(value) ? 'upload' : 'url');
     setPreviewBroken(false);
   }, [value]);
 
@@ -134,7 +137,7 @@ export default function ImagePicker({ label = 'Image', value, onChange, hint }) 
           type="url"
           inputMode="url"
           placeholder="https://images.unsplash.com/…"
-          value={value?.startsWith('/uploads/') ? '' : value || ''}
+          value={isUploaded(value) ? '' : value || ''}
           onChange={(e) => onChange(e.target.value.trim())}
         />
       )}

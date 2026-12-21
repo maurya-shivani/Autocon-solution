@@ -79,9 +79,12 @@ npm run dev               # opens on http://localhost:5173
 
 ## Deploying
 
-1. **Backend:** deploy `server/` to any Node.js host. Set the same variables as in `server/.env.example` in the host's environment settings, and run `npm start`.
+**Vercel:** follow the step-by-step guide in **[DEPLOY.md](DEPLOY.md)**. The frontend and backend are deployed as two Vercel projects from this one repo, and uploaded images are stored in Vercel Blob.
+
+**Other hosts:**
+1. **Backend:** deploy `server/` to any Node.js host. Set the same variables as in `server/.env.example` in the host's environment settings, and run `npm start`. Set `CLIENT_URL` to the website's address.
 2. **Frontend:** set `VITE_API_URL` to your live API address, run `npm run build` in `client/`, and host the `client/dist/` folder on any static host.
-3. Uploaded images are stored in `server/uploads/`. Choose a host with persistent disk storage, or the images will be lost when the server restarts.
+3. Without `BLOB_READ_WRITE_TOKEN`, uploaded images are stored in `server/uploads/`. Choose a host with persistent disk storage, or the images will be lost when the server restarts.
 
 ## Security
 

@@ -25,11 +25,18 @@ router.post('/', async (req, res) => {
   const data = pick(req.body || {}, PUBLIC_FIELDS);
   if (typeof data.servicesInterested === 'string') data.servicesInterested = [data.servicesInterested];
   const inquiry = await Inquiry.create(data);
-  res.status(201).json({ message: 'Thank you! Our team will contact you shortly.', id: inquiry._id });
-
-  // Email + SMS alerts run after the reply, so the visitor never waits on SMTP or an SMS gateway.
+  const reply = { message: 'Thank you! Our team will contact you shortly.', id: inquiry._id };
   // notifyNewInquiry never throws; a missing key or provider error is only logged.
-  notifyNewInquiry(inquiry).catch((err) => console.error('[notify] unexpected error:', err));
+  const notify = () => notifyNewInquiry(inquiry).catch((err) => console.error('[notify] unexpected error:', err));
+
+  if (process.env.VERCEL) {
+    // Vercel stops the function as soon as the reply is sent, so send the alerts first.
+    await notify();
+    return res.status(201).json(reply);
+  }
+  // On a normal server the alerts run after the reply, so the visitor never waits on SMTP or SMS.
+  res.status(201).json(reply);
+  notify();
 });
 
 // GET /api/inquiries?status=New&q=surat (admin)
