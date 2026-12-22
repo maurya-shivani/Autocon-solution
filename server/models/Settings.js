@@ -8,14 +8,15 @@ const DEFAULT_SETTINGS = {
   heroImage: '',
   offices: [
     {
-      label: 'Head Office, Vesu',
-      address: '606-607 SNS Platina, B/H J.H. Ambani School, Udhna Magdalla Road, Vesu, Surat - 395007',
+      label: 'Head Office',
+      address:
+        'Anuvrat Dwar, Block no.3, A13 Chandramani society, Next to Dharti Namkeen, in-between Breadline circle, to, Udhana - Magdalla Rd, Surat, Gujarat 395017',
     },
   ],
   phones: ['+91 90990 00575', '+91 96876 66807'],
   email: 'sales@autoconsolutions.in',
   hours: 'Mon to Sat, 10:00 AM to 7:00 PM',
-  whatsappNumber: '919099000575',
+  whatsappNumber: '919824777939',
   whatsappMessage: 'Hello Autocon Solutions, I would like to inquire about Smart Home & AV Automation solutions.',
   isWhatsappEnabled: true,
   // New-inquiry alerts (admin only, never sent to the public site).

@@ -12,11 +12,11 @@ const DEFAULTS = {
   heroHeadline: 'Spaces that respond\nto the way you live.',
   heroHighlight: 'respond',
   heroImage: '',
-  offices: [{ label: 'Head Office, Vesu', address: SITE.address }],
+  offices: [{ label: 'Head Office', address: SITE.address }],
   phones: SITE.phones.map((p) => p.label),
   email: SITE.email,
   hours: SITE.hours,
-  whatsappNumber: '919099000575',
+  whatsappNumber: SITE.whatsappNumber,
   whatsappMessage: 'Hello Autocon Solutions, I would like to inquire about Smart Home & AV Automation solutions.',
   isWhatsappEnabled: true,
 };

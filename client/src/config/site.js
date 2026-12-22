@@ -9,7 +9,10 @@ export const SITE = {
   tagline: 'Your Automation Integration Partners',
   subTagline: 'Smart Home, Audio-Video & Building Automation Solutions',
   city: 'Surat, Gujarat',
-  address: '606-607 SNS Platina, B/H J.H. Ambani School, Udhna Magdalla Road, Vesu, Surat - 395007',
+  address:
+    'Anuvrat Dwar, Block no.3, A13 Chandramani society, Next to Dharti Namkeen, in-between Breadline circle, to, Udhana - Magdalla Rd, Surat, Gujarat 395017',
+  // WhatsApp chat number: digits only, with country code.
+  whatsappNumber: '919824777939',
   phones: PHONES,
   // Primary number, kept for places that show a single phone.
   phone: PHONES[0].label,
