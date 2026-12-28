@@ -18,7 +18,28 @@ export default function Projects() {
     return [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
   }, [projects]);
 
+  const [showAllTech, setShowAllTech] = useState(false);
+  const TECH_LIMIT = 8;
+  const visibleTech = useMemo(() => {
+    if (showAllTech || technologies.length <= TECH_LIMIT) return technologies;
+    const top = technologies.slice(0, TECH_LIMIT);
+    // Keep the active filter visible even if it isn't in the top list
+    if (tech !== 'All' && !top.includes(tech)) top.push(tech);
+    return top;
+  }, [technologies, showAllTech, tech]);
+  const hiddenCount = technologies.length - visibleTech.length;
+
   const shown = tech === 'All' ? projects : projects.filter((p) => p.technologiesUsed?.includes(tech));
+
+  // Case studies are shown a few at a time, with a "Load more" button for the rest.
+  const PAGE_SIZE = 3;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const pickTech = (t) => {
+    setTech(t);
+    setVisibleCount(PAGE_SIZE);
+  };
+  const visibleProjects = shown.slice(0, visibleCount);
+  const remaining = shown.length - visibleProjects.length;
 
   return (
     <>
@@ -33,11 +54,11 @@ export default function Projects() {
             <div className="mb-10">
               <p className="label">Filter by technology</p>
               <div className="flex flex-wrap gap-2">
-                {['All', ...technologies].map((t) => (
+                {['All', ...visibleTech].map((t) => (
                   <button
                     key={t}
                     type="button"
-                    onClick={() => setTech(t)}
+                    onClick={() => pickTech(t)}
                     aria-pressed={tech === t}
                     className={`rounded-full border px-4 py-1.5 text-xs transition ${
                       tech === t
@@ -48,6 +69,16 @@ export default function Projects() {
                     {t}
                   </button>
                 ))}
+                {technologies.length > TECH_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllTech((v) => !v)}
+                    aria-expanded={showAllTech}
+                    className="rounded-full border border-dashed border-white/15 px-4 py-1.5 text-xs text-brand-300 transition hover:border-white/30 hover:text-brand-200"
+                  >
+                    {showAllTech ? 'Show less' : `+${hiddenCount} more`}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -59,11 +90,25 @@ export default function Projects() {
           ) : shown.length === 0 ? (
             <EmptyState>No projects match this technology yet.</EmptyState>
           ) : (
-            <div className="space-y-8">
-              {shown.map((p) => (
-                <ProjectCard key={p._id} project={p} activeTech={tech} />
-              ))}
-            </div>
+            <>
+              <div className="space-y-8">
+                {visibleProjects.map((p) => (
+                  <ProjectCard key={p._id} project={p} activeTech={tech} />
+                ))}
+              </div>
+
+              {remaining > 0 && (
+                <div className="mt-10 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                    className="btn-ghost"
+                  >
+                    Load more case studies ({remaining} more)
+                  </button>
+                </div>
+              )}
+            </>
           )}
 
           <div className="mt-16 text-center">

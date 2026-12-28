@@ -16,7 +16,7 @@ import FindYourSpace from '../components/FindYourSpace';
 import SceneSimulator from '../components/SceneSimulator';
 import SmartImage from '../components/SmartImage';
 import Headline from '../components/Headline';
-import ServiceCard from '../components/ServiceCard';
+import { getServiceImage } from '../config/images';
 import { ErrorState, Spinner } from '../components/Status';
 import useFetch from '../lib/useFetch';
 import { useSite } from '../context/SiteSettings';
@@ -43,6 +43,49 @@ const PROCESS = [
   { icon: Wrench, title: 'Install & Program', text: 'Certified engineers install, program and commission every device.' },
   { icon: ClipboardList, title: 'Handover & Support', text: 'Training, documentation and responsive local after-sales support.' },
 ];
+
+// The homepage shows up to two rows of services; the Services page shows them all.
+const HOME_SERVICES = 8;
+
+// Compact service tile: photo with the open arrow and category, then the name and a short line.
+function ServiceTile({ service }) {
+  return (
+    <Link
+      to={`/services/${service.slug}`}
+      className="card group flex h-full flex-col overflow-hidden p-1.5 transition duration-500 hover:-translate-y-1 hover:border-led-400/40 hover:shadow-[0_24px_60px_-20px_rgba(62,227,245,0.35)]"
+    >
+      <div className="relative h-32 shrink-0 overflow-hidden rounded-[0.85rem] bg-ink-850 sm:h-44">
+        <img
+          src={getServiceImage(service)}
+          alt={service.title}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-transparent to-ink-950/25" />
+        <span className="absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-ink-950/60 text-white backdrop-blur-md transition duration-500 group-hover:-rotate-45 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-led-400 group-hover:to-brand-500 group-hover:text-ink-950 sm:h-9 sm:w-9">
+          <ArrowRight className="h-4 w-4" />
+        </span>
+        {service.category && (
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-led-400/40 bg-ink-950/75 px-2.5 py-0.5 text-[10px] font-semibold text-led-300 backdrop-blur-md sm:text-[11px]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-led-400" />
+            {service.category}
+          </span>
+        )}
+      </div>
+      <div className="px-2.5 pt-3 pb-3 sm:px-3.5 sm:pt-4 sm:pb-4">
+        <h3 className="text-[15px] leading-snug font-semibold text-white sm:text-lg">{service.title}</h3>
+        {service.shortDesc && (
+          <div className="mt-1.5 hidden sm:block">
+            <p className="line-clamp-2 text-[13px] leading-5 text-slate-400">{service.shortDesc}</p>
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}
 
 export default function Home() {
   const SITE = useSite();
@@ -157,7 +200,11 @@ export default function Home() {
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <span className="eyebrow">What We Integrate</span>
-              <h2 className="heading mt-4">Five core solutions, one integration partner.</h2>
+              <h2 className="heading mt-4">Every system your space needs, from one partner.</h2>
+              <p className="lead mt-4">
+                Automation, lighting, climate, curtains, security and AV, designed together so they work from the same
+                scenes, schedules and app.
+              </p>
             </div>
             <Link to="/services" className="btn-ghost self-start md:self-auto">
               All services <ArrowRight className="h-4 w-4" />
@@ -168,32 +215,11 @@ export default function Home() {
           ) : error ? (
             <ErrorState message={error} onRetry={reload} />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {/* The API returns core offerings first (see `order` in server/seed.js). */}
-              {services.slice(0, 5).map((s, i) => (
-                <ServiceCard key={s._id} service={s} index={i} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+              {/* Services from Admin > Services, in their saved order */}
+              {services.slice(0, HOME_SERVICES).map((s) => (
+                <ServiceTile key={s._id} service={s} />
               ))}
-              <Link to="/services" className="card card-hover group flex h-full flex-col p-3">
-                <SmartImage
-                  src="/images/services/smart-lighting.jpg"
-                  alt="Smart lighting, climate, shading and security"
-                  overlay="full"
-                  className="min-h-80 flex-1"
-                >
-                  <div className="flex h-full flex-col justify-between p-6">
-                    <span className="text-[10px] font-semibold tracking-[0.25em] text-white/80 uppercase">And more</span>
-                    <span>
-                      <span className="block text-2xl font-semibold text-white">Lighting, climate, shading & security</span>
-                      <span className="mt-3 block text-sm leading-relaxed text-slate-200">
-                        Every system integrated into the same scenes, schedules and app.
-                      </span>
-                      <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-300 transition group-hover:gap-2.5">
-                        View all services <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </span>
-                  </div>
-                </SmartImage>
-              </Link>
             </div>
           )}
         </div>

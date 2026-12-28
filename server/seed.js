@@ -212,50 +212,8 @@ const services = [
   },
 ];
 
+// Case studies are managed from the admin panel.
 const projects = [
-  {
-    title: 'Rajubhai Shah Residence, Surat',
-    clientName: 'Rajubhai Shah',
-    location: 'Vesu, Surat, Gujarat',
-    propertyType: 'Luxury Villa',
-    industry: 'luxury-residences',
-    // Services provided to this client, by service slug (turned into references below).
-    serviceSlugs: [
-      'home-automation',
-      'control4-smart-home',
-      'home-theater-systems',
-      'audio-video-solutions',
-      'dali-and-smart-lighting-control',
-      'hvac-and-climate-automation',
-      'motorized-blinds-and-curtains',
-      'security-cctv-and-access-control',
-    ],
-    deviceCount: 320,
-    completionYear: 2025,
-    technologiesUsed: [
-      'KNX',
-      'Control4',
-      'DALI-2',
-      'VRF HVAC Integration',
-      'Motorized Curtains',
-      'IP CCTV',
-      'Video Door Phone',
-      'Dolby Atmos Home Theatre',
-      'Multi-Room Audio',
-    ],
-    summary:
-      'A 4-storey, 8,500 sq. ft. luxury villa automated end to end on a KNX backbone with a Control4 user interface. Every light, curtain, AC unit, camera and speaker in the home is controlled from designer keypads, touch screens, the Control4 app or voice, with personalised scenes for each family member and a dedicated 9-seat Dolby Atmos cinema.',
-    highlights: [
-      'KNX wired backbone across 4 floors with 320+ connected devices',
-      'Control4 touch screens on every floor plus app and voice control',
-      'DALI-2 tunable-white lighting in living, dining and master suite',
-      'Motorized curtains on 38 windows with sun-tracking schedules',
-      'VRF air-conditioning integrated room by room with occupancy setback',
-      '16-camera IP CCTV and video door phone, viewable on mobile',
-      '9-seat Dolby Atmos 7.2.4 home theatre with one-touch "Movie" scene',
-      'Multi-room audio across 12 zones including terrace and pool deck',
-    ],
-  },
 ];
 
 async function seed() {

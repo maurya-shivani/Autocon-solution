@@ -46,7 +46,6 @@ export default function Footer() {
             <li><Link to="/projects" className="text-slate-400 hover:text-brand-300">Case Studies</Link></li>
             <li><Link to="/services" className="text-slate-400 hover:text-brand-300">All Services</Link></li>
             <li><Link to="/contact" className="text-slate-400 hover:text-brand-300">Request a BOQ</Link></li>
-            <li><Link to="/admin/login" className="text-slate-400 hover:text-brand-300">Admin</Link></li>
           </ul>
         </div>
 
