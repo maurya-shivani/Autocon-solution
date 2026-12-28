@@ -11,7 +11,7 @@ const CARD_FEATURES = 3;
  * main things included. `index` is accepted for older callers and no longer shown.
  */
 // eslint-disable-next-line no-unused-vars
-export default function ServiceCard({ service, index }) {
+export default function ServiceCard({ service, index, showCategory = true }) {
   const features = (service.features || []).slice(0, CARD_FEATURES);
 
   return (
@@ -37,7 +37,7 @@ export default function ServiceCard({ service, index }) {
         </span>
 
         {/* Home or Commercial */}
-        {service.category && (
+        {showCategory && service.category && (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-led-400/40 bg-ink-950/75 px-3 py-1 text-[11px] font-semibold text-led-300 backdrop-blur-md">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-led-400" />
             {service.category}

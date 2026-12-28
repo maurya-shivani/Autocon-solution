@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import Logo from './Logo';
-import { CORE_SERVICES } from '../config/site';
+import { useIndustries } from '../context/Industries';
 import { useSite } from '../context/SiteSettings';
 
 export default function Footer() {
   const SITE = useSite();
+  const { industries } = useIndustries(); // Admin > Find Your Space
   return (
     <footer className="relative border-t border-white/5 bg-ink-950">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/50 to-transparent" />
@@ -23,12 +24,12 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-5 font-sans text-xs font-semibold tracking-[0.25em] text-brand-400 uppercase">Solutions</h3>
+          <h3 className="mb-5 font-sans text-xs font-semibold tracking-[0.25em] text-brand-400 uppercase">Find Your Space</h3>
           <ul className="space-y-2.5 text-sm">
-            {CORE_SERVICES.map(({ label, slug }) => (
+            {industries.map(({ name, slug }) => (
               <li key={slug}>
-                <Link to={`/services/${slug}`} className="text-slate-400 transition hover:text-brand-300">
-                  {label}
+                <Link to={`/services?space=${slug}`} className="text-slate-400 transition hover:text-brand-300">
+                  {name}
                 </Link>
               </li>
             ))}
@@ -44,7 +45,7 @@ export default function Footer() {
           <h3 className="mb-5 font-sans text-xs font-semibold tracking-[0.25em] text-brand-400 uppercase">Company</h3>
           <ul className="space-y-2.5 text-sm">
             <li><Link to="/projects" className="text-slate-400 hover:text-brand-300">Case Studies</Link></li>
-            <li><Link to="/services" className="text-slate-400 hover:text-brand-300">All Services</Link></li>
+            <li><Link to="/" className="text-slate-400 hover:text-brand-300">Home</Link></li>
             <li><Link to="/contact" className="text-slate-400 hover:text-brand-300">Request a BOQ</Link></li>
           </ul>
         </div>
