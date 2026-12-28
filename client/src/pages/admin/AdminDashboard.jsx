@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, FolderKanban, Inbox, LayoutGrid, LogOut, Settings2 } from 'lucide-react';
+import { Building2, ExternalLink, FolderKanban, Inbox, LayoutGrid, LogOut, Settings2 } from 'lucide-react';
 import Logo from '../../components/Logo';
 import { useAuth } from '../../context/AuthContext';
+import IndustriesPanel from './IndustriesPanel';
 import InquiriesPanel from './InquiriesPanel';
 import ProjectsPanel from './ProjectsPanel';
 import ServicesPanel from './ServicesPanel';
@@ -12,6 +13,7 @@ const TABS = [
   { key: 'inquiries', label: 'Inquiries', icon: Inbox, Panel: InquiriesPanel },
   { key: 'projects', label: 'Projects', icon: FolderKanban, Panel: ProjectsPanel },
   { key: 'services', label: 'Services', icon: LayoutGrid, Panel: ServicesPanel },
+  { key: 'industries', label: 'Find Your Space', icon: Building2, Panel: IndustriesPanel },
   { key: 'settings', label: 'Site Settings', icon: Settings2, Panel: SettingsPanel },
 ];
 const TAB_KEY = 'autocon_admin_tab';

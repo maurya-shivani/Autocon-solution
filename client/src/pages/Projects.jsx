@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, CalendarDays, Check, Cpu, Home, MapPin } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import SampleBadge from '../components/SampleBadge';
 import SmartImage from '../components/SmartImage';
 import { getProjectImage } from '../config/images';
 import { EmptyState, ErrorState, Spinner } from '../components/Status';
@@ -99,7 +100,9 @@ function ProjectCard({ project: p, activeTech }) {
           <div className="flex h-full flex-col justify-between gap-10 p-6 sm:p-8">
             <div className="flex items-start justify-between gap-3">
               <span className="eyebrow">{p.propertyType || 'Case Study'}</span>
-              {image.representative && (
+              {p.isSample ? (
+                <SampleBadge />
+              ) : image.representative && (
                 <span className="rounded-md border border-white/10 bg-ink-950/70 px-2 py-1 text-[10px] tracking-wide text-slate-300 backdrop-blur-sm">
                   Representative image
                 </span>

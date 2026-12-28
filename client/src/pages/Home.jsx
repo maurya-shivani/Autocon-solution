@@ -12,6 +12,7 @@ import {
   Warehouse,
   Wrench,
 } from 'lucide-react';
+import FindYourSpace from '../components/FindYourSpace';
 import SceneSimulator from '../components/SceneSimulator';
 import SmartImage from '../components/SmartImage';
 import Headline from '../components/Headline';
@@ -132,22 +133,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PARTNERS */}
-      <section className="border-y border-white/5 bg-ink-950/60">
-        <div className="container-x flex flex-col items-center gap-8 py-10 md:flex-row md:justify-between">
-          <p className="shrink-0 text-xs font-semibold tracking-[0.28em] text-slate-500 uppercase">Technology Partners</p>
-          <ul className="grid w-full grid-cols-2 gap-6 sm:grid-cols-4 md:w-auto md:gap-14">
-            {PARTNERS.map((p) => (
-              <li key={p.name} className="group text-center">
-                <span className="block font-display text-3xl font-semibold tracking-wide text-slate-400 transition group-hover:text-brand-300">
-                  {p.name}
-                </span>
-                <span className="text-[10px] tracking-widest text-slate-600 uppercase">{p.note}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* FIND YOUR SPACE (industries) */}
+      <FindYourSpace />
 
       {/* SIMULATOR */}
       <section id="simulator" className="section scroll-mt-24">
@@ -273,6 +260,23 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* PARTNERS (last section, just above the footer) */}
+      <section className="border-y border-white/5 bg-ink-950/60">
+        <div className="container-x flex flex-col items-center gap-8 py-10 md:flex-row md:justify-between">
+          <p className="shrink-0 text-xs font-semibold tracking-[0.28em] text-slate-500 uppercase">Technology Partners</p>
+          <ul className="grid w-full grid-cols-2 gap-6 sm:grid-cols-4 md:w-auto md:gap-14">
+            {PARTNERS.map((p) => (
+              <li key={p.name} className="group text-center">
+                <span className="block font-display text-3xl font-semibold tracking-wide text-slate-400 transition group-hover:text-brand-300">
+                  {p.name}
+                </span>
+                <span className="text-[10px] tracking-widest text-slate-600 uppercase">{p.note}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

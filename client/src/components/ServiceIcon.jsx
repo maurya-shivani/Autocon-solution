@@ -1,24 +1,43 @@
 import {
   AudioLines,
+  BedDouble,
   Blinds,
+  BriefcaseBusiness,
+  Building2,
   Clapperboard,
+  ConciergeBell,
   Cpu,
+  Factory,
   Fan,
+  Gauge,
+  GraduationCap,
+  Hospital,
+  Hotel,
+  House,
   Lightbulb,
   Lock,
+  Megaphone,
+  MonitorSmartphone,
   MonitorSpeaker,
   Presentation,
   Projector,
+  ScanFace,
   ShieldCheck,
+  ShoppingBag,
+  SlidersHorizontal,
   Smartphone,
+  Sparkles,
   Speaker,
+  Store,
   Theater,
   Thermometer,
   Tv,
+  UtensilsCrossed,
   Wifi,
 } from 'lucide-react';
 
-// Keys match `iconName` values stored on services in the database.
+// Keys match `iconName` values stored in the database (services, and Find Your Space industries and groups).
+// The first group is used by services; the rest were added for Find Your Space.
 export const ICONS = {
   Cpu,
   Smartphone,
@@ -37,6 +56,26 @@ export const ICONS = {
   Theater,
   Tv,
   Wifi,
+  // Find Your Space: industries
+  House,
+  BriefcaseBusiness,
+  Building2,
+  GraduationCap,
+  Hotel,
+  Hospital,
+  Store,
+  ShoppingBag,
+  Factory,
+  UtensilsCrossed,
+  // Find Your Space: service groups
+  SlidersHorizontal,
+  ScanFace,
+  Megaphone,
+  Gauge,
+  ConciergeBell,
+  MonitorSmartphone,
+  BedDouble,
+  Sparkles,
 };
 
 export default function ServiceIcon({ name, ...props }) {

@@ -134,9 +134,9 @@ export default function ImagePicker({ label = 'Image', value, onChange, hint }) 
       ) : (
         <input
           className="input"
-          type="url"
+          type="text" // not "url": site paths such as /images/… are valid values too
           inputMode="url"
-          placeholder="https://images.unsplash.com/…"
+          placeholder="https://images.unsplash.com/… or /images/…"
           value={isUploaded(value) ? '' : value || ''}
           onChange={(e) => onChange(e.target.value.trim())}
         />

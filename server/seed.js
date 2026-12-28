@@ -218,6 +218,18 @@ const projects = [
     clientName: 'Rajubhai Shah',
     location: 'Vesu, Surat, Gujarat',
     propertyType: 'Luxury Villa',
+    industry: 'luxury-residences',
+    // Services provided to this client, by service slug (turned into references below).
+    serviceSlugs: [
+      'home-automation',
+      'control4-smart-home',
+      'home-theater-systems',
+      'audio-video-solutions',
+      'dali-and-smart-lighting-control',
+      'hvac-and-climate-automation',
+      'motorized-blinds-and-curtains',
+      'security-cctv-and-access-control',
+    ],
     deviceCount: 320,
     completionYear: 2025,
     technologiesUsed: [
@@ -269,7 +281,9 @@ async function seed() {
   // Services added earlier through the admin panel have no `order` yet: list them after the seeded ones.
   await Service.updateMany({ order: { $exists: false } }, { $set: { order: 100 } });
 
-  for (const data of projects) {
+  for (const { serviceSlugs = [], ...data } of projects) {
+    const linked = await Service.find({ slug: { $in: serviceSlugs } }, '_id');
+    data.services = linked.map((s) => s._id);
     await Project.findOneAndUpdate({ title: data.title }, data, {
       upsert: true,
       runValidators: true,

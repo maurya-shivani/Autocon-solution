@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { SLUG_PATTERN } = require('../config/industries');
 
 const slugify = (text) =>
   String(text)
@@ -22,6 +23,13 @@ const serviceSchema = new mongoose.Schema(
     imageUrl: { type: String, trim: true, default: '' },
     // Display order: core offerings use 1-5, supporting services 10+, anything added later defaults to 100.
     order: { type: Number, default: 100 },
+    // "Find Your Space": slugs of the industries this service is offered for (Admin > Find Your Space).
+    // Empty = each industry's "default services" list decides.
+    industries: {
+      type: [String],
+      default: [],
+      validate: { validator: (list) => list.every((v) => SLUG_PATTERN.test(v)), message: 'Invalid industry' },
+    },
   },
   { timestamps: true }
 );

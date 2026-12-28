@@ -37,6 +37,10 @@ const SERVICE_IMAGES = {
   'hvac-and-climate-automation': '/images/services/climate-control.jpg',
   'motorized-blinds-and-curtains': '/images/services/motorized-curtains.jpg',
   'security-cctv-and-access-control': '/images/services/security-cctv.jpg',
+  // Services as named in the live database
+  'conference-room-av': '/images/services/conference-room.jpg',
+  'home-theatre-and-multi-room-audio': '/images/services/home-theater.jpg',
+  'knx-home-automation': '/images/services/home-automation.jpg',
 };
 
 // Used for services added later through the admin panel without their own image.

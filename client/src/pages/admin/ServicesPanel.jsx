@@ -22,6 +22,7 @@ const EMPTY = {
   features: [],
   technologies: [],
   imageUrl: '',
+  industries: [],
 };
 
 // Copies only the editable fields of a saved service into the form.
@@ -35,6 +36,7 @@ const toForm = (s) => ({
   features: s.features || [],
   technologies: s.technologies || [],
   imageUrl: s.imageUrl || '',
+  industries: s.industries || [],
 });
 
 export default function ServicesPanel() {

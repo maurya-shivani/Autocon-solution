@@ -37,6 +37,7 @@ export const PROPERTY_TYPES = [
   'Penthouse',
   'Office',
   'Hotel / Hospitality',
+  'Hospital / Healthcare',
   'Retail / Showroom',
   'Other',
 ];

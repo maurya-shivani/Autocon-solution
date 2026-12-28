@@ -8,18 +8,31 @@ import Home from './pages/Home';
 import Services from './pages/Services';
 import ServiceDetail from './pages/ServiceDetail';
 import Projects from './pages/Projects';
+import ProjectDetail from './pages/ProjectDetail';
+import IndustryDetail from './pages/IndustryDetail';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   // Block body on purpose: newer browsers return a Promise from scrollTo, and an
   // effect must not return anything but a cleanup function.
   useEffect(() => {
+    // Links such as "/#find-your-space" jump to that section once the page has rendered.
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1));
+      const timer = setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ block: 'start' });
+        else window.scrollTo(0, 0);
+      }, 50);
+      return () => clearTimeout(timer);
+    }
     window.scrollTo(0, 0);
-  }, [pathname]);
+    return undefined;
+  }, [pathname, hash]);
   return null;
 }
 
@@ -46,6 +59,8 @@ export default function App() {
           <Route path="services" element={<Services />} />
           <Route path="services/:slug" element={<ServiceDetail />} />
           <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectDetail />} />
+          <Route path="industries/:slug" element={<IndustryDetail />} />
           <Route path="contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>

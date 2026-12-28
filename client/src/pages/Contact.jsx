@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
@@ -6,6 +6,7 @@ import { Alert } from '../components/Status';
 import api, { errorMessage } from '../lib/api';
 import useFetch from '../lib/useFetch';
 import { BUDGETS, PROPERTY_TYPES } from '../config/site';
+import { useIndustries } from '../context/Industries';
 import { useSite } from '../context/SiteSettings';
 
 const EMPTY = {
@@ -22,14 +23,23 @@ const EMPTY = {
 export default function Contact() {
   const SITE = useSite();
   const [params] = useSearchParams();
-  const preselected = params.get('service');
   const { data: services } = useFetch('/services', []);
-  const [form, setForm] = useState(() => ({
-    ...EMPTY,
-    servicesInterested: preselected ? [preselected] : [],
-  }));
+  const { getIndustry, ready } = useIndustries();
+  const [form, setForm] = useState(() => prefill(params, getIndustry));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', message: '' });
+
+  // ?industry= of an industry added in the admin panel is only known once the saved industries
+  // have loaded: then fill in the property type and message, unless the visitor has typed already.
+  useEffect(() => {
+    if (!ready || !params.get('industry')) return;
+    const fresh = prefill(params, getIndustry);
+    setForm((f) => ({
+      ...f,
+      propertyType: f.propertyType || fresh.propertyType,
+      message: f.message || fresh.message,
+    }));
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   const toggleService = (title) =>
@@ -188,6 +198,28 @@ export default function Contact() {
       </section>
     </>
   );
+}
+
+/*
+ * Pre-fills the form from links on other pages:
+ *   ?service=<title> (repeatable)  ticks those services (service and project pages)
+ *   ?industry=<slug>               sets the property type and a starting message (Find Your Space)
+ *   ?project=<title>               mentions the case study the visitor came from
+ */
+function prefill(params, getIndustry) {
+  const industry = getIndustry(params.get('industry'));
+  const project = params.get('project');
+  const message = project
+    ? `I'd like a similar solution to your "${project}" project.`
+    : industry
+      ? `I'm interested in automation solutions for ${industry.name.toLowerCase()}.`
+      : '';
+  return {
+    ...EMPTY,
+    propertyType: industry?.contactPropertyType || '',
+    servicesInterested: [...new Set(params.getAll('service').filter(Boolean))],
+    message,
+  };
 }
 
 function Field({ label, error, children }) {
