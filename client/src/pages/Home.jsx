@@ -1,21 +1,16 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
   CalendarCheck,
   ClipboardList,
-  Gem,
-  Hotel,
-  Landmark,
   PencilRuler,
-  Store,
-  Warehouse,
   Wrench,
 } from 'lucide-react';
 import FindYourSpace from '../components/FindYourSpace';
 import SceneSimulator from '../components/SceneSimulator';
 import SmartImage from '../components/SmartImage';
 import Headline from '../components/Headline';
+import Testimonials from '../components/Testimonials';
 import { getServiceImage } from '../config/images';
 import { ErrorState, Spinner } from '../components/Status';
 import useFetch from '../lib/useFetch';
@@ -28,13 +23,26 @@ const PARTNERS = [
   { name: 'Yamaha', note: 'Audio & AV' },
 ];
 
-const SEGMENTS = [
-  { icon: Gem, title: 'Luxury Villas & Bungalows', text: 'Whole-home KNX and Control4 automation with theatre, climate and security.' },
-  { icon: Building2, title: 'Premium Apartments', text: 'Retrofit-friendly wireless and wired solutions for apartments and penthouses.' },
-  { icon: Landmark, title: 'Corporate Offices', text: 'DALI lighting, HVAC scheduling and conference AV that cut energy and friction.' },
-  { icon: Hotel, title: 'Hotels & Hospitality', text: 'Guest-room management, scene lighting and background music for every zone.' },
-  { icon: Store, title: 'Retail & Showrooms', text: 'Architectural lighting scenes and AV that make products look their best.' },
-  { icon: Warehouse, title: 'Industrial & Institutional', text: 'CCTV, access control and centralised building monitoring at scale.' },
+// Client testimonials (static). Replace the quotes and names with real client testimonials.
+const TESTIMONIALS = [
+  {
+    quote:
+      'From the first site visit to handover, the team explained every option clearly. Our lights, curtains and ACs now run from one app, and the home theatre is the family favourite.',
+    name: 'Client name',
+    role: 'Villa owner, Surat',
+  },
+  {
+    quote:
+      'They planned the automation with our architect before the walls were closed, so the installation was neat and finished on schedule. After-sales support has been quick and local.',
+    name: 'Client name',
+    role: 'Apartment owner, Surat',
+  },
+  {
+    quote:
+      'Our conference rooms and office lighting are now simple for everyone to use. Meetings start on time and the lighting schedules have noticeably reduced our power bills.',
+    name: 'Client name',
+    role: 'Corporate office, Gujarat',
+  },
 ];
 
 const PROCESS = [
@@ -225,25 +233,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SEGMENTS */}
-      <section className="section">
-        <div className="container-x">
-          <div className="mb-12 max-w-2xl">
-            <span className="eyebrow">Who We Work With</span>
-            <h2 className="heading mt-4">From private residences to corporate campuses.</h2>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SEGMENTS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="card card-hover p-7">
-                <Icon className="h-7 w-7 text-brand-400" strokeWidth={1.4} />
-                <h3 className="mt-5 text-2xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* PROCESS */}
       <section className="section border-t border-white/5 bg-ink-950/40">
         <div className="container-x">
@@ -288,6 +277,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* TESTIMONIALS (static, see TESTIMONIALS above) */}
+      <Testimonials items={TESTIMONIALS} />
 
       {/* PARTNERS (last section, just above the footer) */}
       <section className="border-y border-white/5 bg-ink-950/60">
