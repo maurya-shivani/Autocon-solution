@@ -3,35 +3,36 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, Check } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import ServiceIcon from '../components/ServiceIcon';
-import SmartImage from '../components/SmartImage';
+import ProductSlides from '../components/ProductSlides';
 import { EmptyState } from '../components/Status';
+import { getProductSlides } from '../config/images';
 import { useIndustries } from '../context/Industries';
 
 // The actual products we provide for one space, in photo cards (Admin > Find Your Space > groups).
 function ProductGroups({ groups }) {
   return (
     <div className={`grid gap-5 sm:grid-cols-2 ${groups.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
-      {groups.map(({ title, iconName, items, image }, k) => (
-        <div key={`${k}-${title}`} className="card overflow-hidden p-2">
-          {image && (
-            <SmartImage src={image} alt={`${title}: ${items.slice(0, 3).join(', ')}`} rounded="rounded-xl" className="aspect-[16/10]">
-              <span className="absolute bottom-3 left-3 grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-ink-950/70 text-led-300 backdrop-blur-md">
-                <ServiceIcon name={iconName} className="h-5 w-5" strokeWidth={1.7} />
-              </span>
-            </SmartImage>
-          )}
-          <div className="px-4 pt-5 pb-4">
-            <h3 className="text-lg font-semibold text-white">{title}</h3>
-            <ul className="mt-3 space-y-2">
-              {items.map((item, j) => (
-                <li key={`${j}-${item}`} className="flex items-start gap-2.5 text-sm text-slate-300">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-led-400" /> {item}
-                </li>
-              ))}
-            </ul>
+      {groups.map(({ title, iconName, items, image }, k) => {
+        const slides = getProductSlides(items, image);
+        return (
+          <div key={`${k}-${title}`} className="card overflow-hidden p-2">
+            {slides.length > 0 && (
+              // Keyed by its photos, so it starts from the first one when the tab or content changes.
+              <ProductSlides key={slides.map((s) => s.image).join()} slides={slides} title={title} iconName={iconName} index={k} />
+            )}
+            <div className="px-4 pt-5 pb-4">
+              <h3 className="text-lg font-semibold text-white">{title}</h3>
+              <ul className="mt-3 space-y-2">
+                {items.map((item, j) => (
+                  <li key={`${j}-${item}`} className="flex items-start gap-2.5 text-sm text-slate-300">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-led-400" /> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -49,7 +50,7 @@ const CATEGORIES = [
   { title: 'Displays & Signage', iconName: 'MonitorSmartphone', image: '/images/industries/hospitals/reception-signage.jpg', match: /signage|token|queue|display/i },
   { title: 'Home Theatre & Music', iconName: 'Clapperboard', image: '/images/industries/luxury-residences/home-theatre.jpg', match: /theatre|theater|music|audio|tv/i },
   { title: 'Curtains, Climate & Glass', iconName: 'Blinds', image: '/images/services/motorized-curtains.jpg', match: /curtain|blind|climate|hvac|glass/i },
-  { title: 'Automation & Control', iconName: 'SlidersHorizontal', image: '/images/services/home-automation.jpg', match: /knx|automation|controller|iot|timer|sensor|scent|wi-?fi|network|energy|software/i },
+  { title: 'Automation & Control', iconName: 'SlidersHorizontal', image: '/images/industries/luxury-residences/one-touch-control.jpg', match: /knx|automation|controller|iot|timer|sensor|scent|wi-?fi|network|energy|software/i },
 ];
 // Order the categories are shown in (matching above runs in a different order, most specific first).
 const DISPLAY_ORDER = [

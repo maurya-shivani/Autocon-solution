@@ -44,3 +44,13 @@ Each file is named after the group it shows; the card caption is the service in 
 - images/industries/hospitals/reception-signage.jpg: https://unsplash.com/photos/hospital-lobby-reception-with-signage-nMyM7fxpokE
 - images/industries/hospitals/safety-network.jpg: https://unsplash.com/photos/man-in-blue-dress-shirt-walking-on-hallway-fpPf0lxu0-4
 - images/industries/hospitals/lobby.jpg: https://unsplash.com/photos/white-building-interior-pQ5hSOrkYgE
+
+## Product photos (Services page cards)
+
+Public domain, no attribution required:
+
+- images/products/gate-automation.jpg: https://www.flickr.com/photos/7552532@N07/49413629587 (Public Domain Mark)
+- images/products/cctv-camera.jpg: https://www.flickr.com/photos/47121680@N00/52587633352 (CC0)
+- images/products/pa-speaker.jpg: https://www.rawpixel.com/image/5958831/free-public-domain-cc0-photo (CC0)
+
+The .svg files in images/products/ are illustrations drawn for this website.
