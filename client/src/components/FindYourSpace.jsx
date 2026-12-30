@@ -7,8 +7,8 @@ const AUTOPLAY_MS = 4500;
 
 /*
  * Industry carousel: 4 cards visible on desktop, 2 on tablet, 1 (and a peek) on mobile.
- * Arrows, dots, swipe/drag (native scroll-snap), and auto-play that pauses while the visitor
- * hovers, focuses or touches it, and is off for visitors who prefer reduced motion.
+ * Arrows, dots, swipe/drag (native scroll-snap), and auto-play that loops. It pauses only while the
+ * mouse is on the cards, on keyboard focus or after a touch, and is off for visitors who prefer reduced motion.
  */
 export default function FindYourSpace() {
   const { industries } = useIndustries(); // Admin > Find Your Space
@@ -18,6 +18,7 @@ export default function FindYourSpace() {
   const [positions, setPositions] = useState(1); // how many distinct slide positions there are
   const [paused, setPaused] = useState(false);
   const resumeTimer = useRef(null);
+  const target = useRef({ index: 0, until: 0 }); // where a scroll in progress is heading
 
   // Width of one card plus the gap between cards.
   const step = useCallback(() => {
@@ -42,10 +43,20 @@ export default function FindYourSpace() {
     (i) => {
       const el = trackRef.current;
       if (!el) return;
+      target.current = { index: i, until: Date.now() + 700 };
       const max = el.scrollWidth - el.clientWidth;
       el.scrollTo({ left: Math.min(max, Math.max(0, i * step())), behavior: 'smooth' });
     },
     [step]
+  );
+
+  // One card on or back, looping at the ends. Counts from where the cards are heading, so quick clicks all count.
+  const move = useCallback(
+    (by) => {
+      const from = Date.now() < target.current.until ? target.current.index : active;
+      goTo((from + by + positions) % positions);
+    },
+    [active, positions, goTo]
   );
 
   useEffect(() => {
@@ -58,9 +69,9 @@ export default function FindYourSpace() {
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (paused || reduce || positions < 2) return undefined;
-    const id = setInterval(() => goTo(active >= positions - 1 ? 0 : active + 1), AUTOPLAY_MS);
+    const id = setInterval(() => move(1), AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [active, positions, paused, goTo]);
+  }, [positions, paused, move]);
 
   useEffect(() => () => clearTimeout(resumeTimer.current), []);
 
@@ -83,9 +94,8 @@ export default function FindYourSpace() {
       className="section scroll-mt-24"
       aria-roledescription="carousel"
       aria-label="Find Your Space: industries"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      // Keyboard focus only: a mouse click on an arrow must not leave auto-play switched off.
+      onFocusCapture={(e) => e.target.matches(':focus-visible') && setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onTouchStart={pauseForTouch}
     >
@@ -97,10 +107,10 @@ export default function FindYourSpace() {
             <p className="lead mt-4">Discover intelligent solutions designed around your space.</p>
           </div>
           <div className="flex shrink-0 gap-3">
-            <button type="button" className={arrow} onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous industries">
+            <button type="button" className={arrow} onClick={() => move(-1)} disabled={positions < 2} aria-label="Previous industries">
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button type="button" className={arrow} onClick={() => goTo(active + 1)} disabled={active >= positions - 1} aria-label="Next industries">
+            <button type="button" className={arrow} onClick={() => move(1)} disabled={positions < 2} aria-label="Next industries">
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
@@ -110,6 +120,8 @@ export default function FindYourSpace() {
         <ul
           ref={trackRef}
           onScroll={measure}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
           className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pt-2 pb-6 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:gap-5 lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {industries.map((industry, i) => (
@@ -154,29 +166,37 @@ const SLIDE_MS = 2800;
  * The card photo shows the actual services: it rotates through brochure photos of this industry's
  * services (home theatre, curtain motors, video door phone…), each captioned with the service shown.
  * Cards start at different moments so they don't all change together. No rotation for reduced motion.
+ * Photos load one after another and are only shown once loaded, so a slow connection never shows a blank card.
  */
 function ServiceSlides({ industry, index }) {
   // Card photos from the admin panel; without any, the industry's cover photo.
   const slides = industry.slides?.length ? industry.slides : industry.image ? [{ image: industry.image, label: '' }] : [];
-  const [tick, setTick] = useState(0);
-  const current = slides.length ? tick % slides.length : 0; // stays valid when the admin changes the photos
+  const [shown, setShown] = useState(0);
+  const [status, setStatus] = useState({}); // photo address -> 'loaded' or 'failed'
+  const mark = (image, result) => setStatus((s) => (s[image] ? s : { ...s, [image]: result }));
+  const isLoaded = (k) => status[slides[k]?.image] === 'loaded';
+  // Stays valid when the admin changes the photos, and skips a first photo that fails to load.
+  const current = isLoaded(shown) ? shown : Math.max(0, slides.findIndex((_, k) => isLoaded(k)));
+  const waitingFor = slides.findIndex((s) => !status[s.image]); // the photo loading now, -1 when all are done
+  const ready = slides.map((_, k) => k).filter(isLoaded).join(); // e.g. "0,1,3"
 
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || slides.length < 2) return undefined;
+    const list = ready ? ready.split(',').map(Number) : [];
+    if (reduce || list.length < 2) return undefined;
     let id;
     const start = setTimeout(() => {
-      id = setInterval(() => setTick((t) => t + 1), SLIDE_MS);
+      id = setInterval(() => setShown((k) => list.find((n) => n > k) ?? list[0]), SLIDE_MS);
     }, index * 550);
     return () => {
       clearTimeout(start);
       clearInterval(id);
     };
-  }, [slides.length, index]);
+  }, [ready, index]);
 
   return (
     <div className="relative h-60 shrink-0 overflow-hidden rounded-[0.85rem] bg-ink-850">
-      {slides.map((s, k) => (
+      {slides.map((s, k) => (waitingFor === -1 || k <= waitingFor) && (
         <img
           key={`${k}-${s.image}`}
           src={s.image}
@@ -184,9 +204,10 @@ function ServiceSlides({ industry, index }) {
           loading="lazy"
           decoding="async"
           draggable="false"
-          onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+          onLoad={() => mark(s.image, 'loaded')}
+          onError={() => mark(s.image, 'failed')}
           className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
-            k === current ? 'opacity-100' : 'opacity-0'
+            k === current && status[s.image] !== 'failed' ? 'opacity-100' : 'opacity-0'
           }`}
         />
       ))}
